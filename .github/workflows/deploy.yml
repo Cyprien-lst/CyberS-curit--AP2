@@ -7,18 +7,21 @@ on:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
+    defaults:
+      run:
+        working-directory: /var/www/html/projet-test
     steps:
-      - name: Connexion en SSH à la machine de test et mise à jour
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_KEY }}
-          script: |
-            cd /var/www/html/projet-test
-            git pull origin main
-            composer install --no-dev --optimize-autoloader --no-interaction
-            php bin/console doctrine:database:create --if-not-exists
-            php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
-            php bin/console cache:clear
+      - name: Récupérer le code
+        run: git pull origin main
+
+      - name: Installer les dépendances
+        run: composer install --no-dev --optimize-autoloader --no-interaction
+
+      - name: Mettre à jour la base de données
+        run: |
+          php bin/console doctrine:database:create --if-not-exists
+          php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
+
+      - name: Vider le cache
+        run: php bin/console cache:clear
