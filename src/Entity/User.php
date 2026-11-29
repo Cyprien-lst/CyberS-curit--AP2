@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\UserRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
@@ -53,6 +55,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column]
     private ?bool $suspendu = false;
+
+    /**
+     * @var Collection<int, Connexion>
+     */
+    #[ORM\OneToMany(targetEntity: Connexion::class, mappedBy: 'user')]
+    private Collection $connexions;
+
+    public function __construct()
+    {
+        $this->connexions = new ArrayCollection();
+    }
 
 
     public function getId(): ?int
@@ -216,6 +229,36 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setSuspendu(bool $suspendu): static
     {
         $this->suspendu = $suspendu;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Connexion>
+     */
+    public function getConnexions(): Collection
+    {
+        return $this->connexions;
+    }
+
+    public function addConnexion(Connexion $connexion): static
+    {
+        if (!$this->connexions->contains($connexion)) {
+            $this->connexions->add($connexion);
+            $connexion->setUser($this);
+        }
+
+        return $this;
+    }
+
+    public function removeConnexion(Connexion $connexion): static
+    {
+        if ($this->connexions->removeElement($connexion)) {
+            // set the owning side to null (unless already changed)
+            if ($connexion->getUser() === $this) {
+                $connexion->setUser(null);
+            }
+        }
 
         return $this;
     }
