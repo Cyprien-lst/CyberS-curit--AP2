@@ -14,6 +14,7 @@ use Symfony\Component\Validator\Constraints\IsTrue;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\Regex;
+use Symfony\Component\Validator\Constraints\NotCompromisedPassword;
 
 class RegistrationFormType extends AbstractType
 {
@@ -107,6 +108,12 @@ class RegistrationFormType extends AbstractType
                 'attr' => ['class' => 'form-control'],
                 'label_attr' => ['class' => 'fw-bold'],
             ])
+
+
+
+
+
+
             ->add('plainPassword', PasswordType::class, [
                 // instead of being set onto the object directly,
                 // this is read and encoded in the controller
@@ -123,6 +130,38 @@ class RegistrationFormType extends AbstractType
                     ),
                 ],
             ])
+
+
+
+            ->add('plainPassword', PasswordType::class, [
+                // instead of being set onto the object directly,
+                // this is read and encoded in the controller
+                'mapped' => false,
+                'label' => 'Mot de passe',
+                'help' => '12 caractères minimum, avec une minuscule, une majuscule, un chiffre et un caractère spécial.',
+                'label_attr' => ['class' => 'fw-bold'],
+                'attr' => ['autocomplete' => 'new-password', 'class' => 'form-control'],
+                'constraints' => [
+                    new NotBlank(message: 'Veuillez saisir un mot de passe.'),
+                    new Length(
+                        min: 12,
+                        minMessage: 'Votre mot de passe doit contenir au moins {{ limit }} caractères.',
+                        // max length allowed by Symfony for security reasons
+                        max: 4096,
+                    ),
+                    new Regex(
+                        pattern: '/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z\d]).+$/',
+                        message: 'Il faut au moins une minuscule, une majuscule, un chiffre et un caractère spécial.',
+                    ),
+                    new NotCompromisedPassword(
+                        message: 'Ce mot de passe a déjà fuité dans une fuite de données, choisissez-en un autre.',
+                        skipOnError: true,
+                    ),
+                ],
+            ])
+
+
+
             ->add('agreeTerms', CheckboxType::class, [
                 'mapped' => false,
                 'data' => false,
