@@ -15,10 +15,10 @@ final class BaseController extends AbstractController
         ]);
     }
 
-    #[Route('/inscription', name: 'app_inscription')]
+    #[Route('/login', name: 'app_login')]
     public function contact(): Response
     {
-        return $this->render('base/inscription.html.twig', [
+        return $this->render('base/login.html.twig', [
         ]);
     }
 }
