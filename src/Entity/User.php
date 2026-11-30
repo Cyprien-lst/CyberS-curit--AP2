@@ -62,9 +62,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: Connexion::class, mappedBy: 'user')]
     private Collection $connexions;
 
+    /**
+     * @var Collection<int, AncienMotDePasse>
+     */
+    #[ORM\OneToMany(targetEntity: AncienMotDePasse::class, mappedBy: 'user')]
+    private Collection $ancienMotDePasses;
+
     public function __construct()
     {
         $this->connexions = new ArrayCollection();
+        $this->ancienMotDePasses = new ArrayCollection();
     }
 
 
@@ -257,6 +264,36 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             // set the owning side to null (unless already changed)
             if ($connexion->getUser() === $this) {
                 $connexion->setUser(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, AncienMotDePasse>
+     */
+    public function getAncienMotDePasses(): Collection
+    {
+        return $this->ancienMotDePasses;
+    }
+
+    public function addAncienMotDePass(AncienMotDePasse $ancienMotDePass): static
+    {
+        if (!$this->ancienMotDePasses->contains($ancienMotDePass)) {
+            $this->ancienMotDePasses->add($ancienMotDePass);
+            $ancienMotDePass->setUser($this);
+        }
+
+        return $this;
+    }
+
+    public function removeAncienMotDePass(AncienMotDePasse $ancienMotDePass): static
+    {
+        if ($this->ancienMotDePasses->removeElement($ancienMotDePass)) {
+            // set the owning side to null (unless already changed)
+            if ($ancienMotDePass->getUser() === $this) {
+                $ancienMotDePass->setUser(null);
             }
         }
 
