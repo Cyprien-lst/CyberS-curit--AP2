@@ -25,6 +25,14 @@ class AdminController extends AbstractController
         ]);
     }
 
+    #[Route('/admin-historique-connexions/{id}', name: 'app_historique_connexions')]
+    public function historiqueConnexions(User $user): Response
+    {
+        return $this->render('admin/historique-connexions.html.twig', [
+            'user' => $user,
+        ]);
+    }
+    
     #[Route('/admin-modifier-utilisateur/{id}', name: 'app_modifier_utilisateur')]
     public function modifierUtilisateur(Request $request, User $user, EntityManagerInterface $em): Response
     {

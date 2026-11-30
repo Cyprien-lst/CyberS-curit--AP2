@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Historique des connexions{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Historique des connexions de {{ user.email }}</h1>
+        <a href="{{ path('app_liste_utilisateurs') }}" class="btn btn-secondary">Retour à la liste</a>
+    </div>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Date et heure de connexion</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for connexion in user.connexions|reverse %}
+                <tr>
+                    <td>{{ connexion.dateConnexion|date('d-m-Y à H:i:s') }}</td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td>Aucune connexion enregistrée pour cet utilisateur.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
