@@ -34,7 +34,7 @@
                     {% else %}utilisateur{% endif %}
                 </td>
                 <td>{% if user.suspendu %}suspendu{% else %}actif{% endif %}</td>
-                <td><a href="#"><i class="bi bi-clock-history text-dark"></i></a></td>
+                <td><a href="{{ path('app_historique_connexions', {'id': user.id}) }}"><i class="bi bi-clock-history text-dark"></i></a></td>
                 <td><a href="{{ path('app_modifier_utilisateur', {'id': user.id}) }}"><i class="bi bi-pen-fill text-dark"></i></a></td>
                 <td><a href="{{ path('app_supprimer_utilisateur', {'id': user.id, 'token': csrf_token('supprimer' ~ user.id)}) }}"><i class="bi bi-trash-fill text-dark"></i></a></td>
             </tr>
